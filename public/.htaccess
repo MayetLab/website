@@ -46,8 +46,14 @@ AddType font/woff2 .woff2
 # En-têtes de sécurité.
 #
 # Aucune exception tierce : le site ne charge rien de l'extérieur (voir
-# tools/check-third-party.py) et n'a aucun script. Les données JSON-LD
-# sont un bloc de données, que la CSP n'exécute pas et ne bloque pas.
+# tools/check-third-party.py) et aucun script externe. Le seul script
+# exécuté est /js/ct.js, la mesure d'audience, servie par ce site avec
+# son empreinte en integrity. Seule sa balise sort, d'où ct.mayetco.fr
+# en connect-src et là seulement : script-src laisse entrer du code,
+# connect-src laisse sortir une balise.
+#
+# Les données JSON-LD sont un bloc de données, que la CSP n'exécute pas
+# et ne bloque pas.
 # ──────────────────────────────────────────────────────────────────────
 
 <IfModule mod_headers.c>
