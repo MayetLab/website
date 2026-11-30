@@ -11,6 +11,11 @@ C'est la distinction qui compte pour le RGPD : une police Google chargée par la
 page envoie l'IP du visiteur sans qu'il ait rien demandé ; un lien vers
 yoast.com n'envoie rien.
 
+Les .php sont lus comme les .html. Aucun des trois blogs n'en a, mais
+mayetsoft.fr sert son formulaire de contact ainsi, et sa page y a gardé une
+balise de script distante que ce contrôle ne voyait pas : il ne lisait que les
+.html. Un contrôle aveugle à un type de page est pire qu'absent — il rassure.
+
 Usage : python3 tools/check-third-party.py site/public
 Sortie : code 1 et liste des fautifs si une ressource tierce est trouvée.
 """
@@ -59,10 +64,11 @@ def main() -> None:
     allowed = {h.lower() for h in sys.argv[2:]}
     fautifs: list[tuple[str, str, str, str]] = []
 
-    for f in list(root.rglob("*.html")) + list(root.rglob("*.css")):
+    for f in list(root.rglob("*.html")) + list(root.rglob("*.php")) \
+             + list(root.rglob("*.css")):
         texte = f.read_text(encoding="utf-8", errors="replace")
         trouves = []
-        if f.suffix == ".html":
+        if f.suffix in (".html", ".php"):
             for pattern, kind in RESOURCE_PATTERNS:
                 trouves += [(u, kind) for u in pattern.findall(texte)]
             for balise in LINK_TAG.findall(texte):
@@ -88,7 +94,7 @@ def main() -> None:
         print("\nLes polices et scripts doivent être servis localement.")
         sys.exit(1)
 
-    n = len(list(root.rglob("*.html")))
+    n = len(list(root.rglob("*.html"))) + len(list(root.rglob("*.php")))
     print(f"Aucune ressource tierce — {n} pages vérifiées.")
     print("(Les liens sortants dans le texte ne sont pas concernés : ils ne "
           "déclenchent aucune requête.)")
